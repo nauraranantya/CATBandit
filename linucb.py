@@ -6,14 +6,14 @@ import numpy as np
 
 @dataclass
 class LinUCBConfig:
-    alpha: float = 0.7            # exploration; tune later
+    alpha: float = 0.7            # exploration weight
     d: int = None                 # feature dimension (set at init)
     arms: List[str] = field(default_factory=list)  # item IDs as arms
     checkpoint_path: str = "checkpoints/linucb_state.json"
 
 class LinUCB:
     """
-    Per-arm LinUCB (disjoint model):
+    Disjoint LinUCB:
       For each arm a: A_a = I_d, b_a = 0_d
       theta_a = A_a^{-1} b_a
       p_a(x) = theta_a^T x + alpha * sqrt( x^T A_a^{-1} x )
@@ -27,21 +27,22 @@ class LinUCB:
 
     # ---------- selection ----------
     def score_arm(self, arm: str, x: np.ndarray) -> float:
+        x = x.reshape(-1)  # ensure (d,)
         A_inv = np.linalg.inv(self.A[arm])
         theta = A_inv @ self.b[arm]
         mean = float(theta @ x)
         bonus = self.cfg.alpha * math.sqrt(float(x.T @ A_inv @ x))
         return mean + bonus
 
-    def select(self, x: np.ndarray, candidate_arms: List[str] = None) -> Tuple[str, Dict[str, float]]:
-        arms = candidate_arms if candidate_arms is not None else self.cfg.arms
-        scores = {arm: self.score_arm(arm, x) for arm in arms}
+    def select(self, contexts: Dict[str, np.ndarray]) -> Tuple[str, Dict[str, float]]:
+        """contexts: {arm: feature_vector}"""
+        scores = {arm: self.score_arm(arm, x) for arm, x in contexts.items()}
         chosen = max(scores, key=scores.get)
         return chosen, scores
 
     # ---------- update ----------
     def update(self, arm: str, x: np.ndarray, reward: float):
-        x = x.reshape(-1)
+        x = x.reshape(-1)  # ensure (d,)
         self.A[arm] += np.outer(x, x)
         self.b[arm] += reward * x
 
