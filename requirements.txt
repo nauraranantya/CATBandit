@@ -1,0 +1,7 @@
+mysql-connector-python
+pandas
+scikit-learn
+matplotlib
+seaborn
+jupyter
+dotenv
