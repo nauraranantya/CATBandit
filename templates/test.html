@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Test - Adaptive System{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white shadow-lg rounded-lg p-6">
+  <div class="flex justify-between items-center mb-4">
+    <h2 class="text-xl font-semibold">Question {{ current_step }} of {{ total_steps }}</h2>
+    <div class="text-sm text-gray-500">SEM: {{ sem | round(2) }}</div>
+  </div>
+
+  <div class="mb-6">
+    <p class="text-lg font-medium text-gray-800">{{ question_text }}</p>
+  </div>
+
+  <form action="/answer" method="post" class="space-y-3">
+    {% for option in options %}
+    <label class="flex items-center border rounded-md p-3 hover:bg-blue-50 cursor-pointer">
+      <input type="radio" name="answer" value="{{ option }}" class="mr-3" required>
+      <span>{{ option }}</span>
+    </label>
+    {% endfor %}
+
+    <input type="hidden" name="student_id" value="{{ student_id }}">
+    <input type="hidden" name="question_id" value="{{ question_id }}">
+    <button type="submit"
+            class="w-full bg-blue-600 text-white py-2 rounded-md mt-4 hover:bg-blue-700">
+      Submit Answer
+    </button>
+  </form>
+
+  <div class="mt-6">
+    <div class="w-full bg-gray-200 h-2 rounded-full">
+      <div class="bg-blue-600 h-2 rounded-full"
+           style="width: {{ progress }}%;"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

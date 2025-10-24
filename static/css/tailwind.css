@@ -1,0 +1,161 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =========================================================
+   Base Typography and Layout
+   ========================================================= */
+body {
+  @apply bg-gray-50 text-gray-800 font-sans leading-relaxed;
+}
+
+h1, h2, h3, h4 {
+  @apply font-semibold text-gray-900;
+}
+
+a {
+  @apply text-blue-600 hover:text-blue-700 transition-colors duration-200;
+}
+
+.container {
+  @apply mx-auto px-4 sm:px-6 lg:px-8;
+}
+
+/* =========================================================
+   Cards and Panels
+   ========================================================= */
+.card {
+  @apply bg-white rounded-2xl shadow-md p-6 border border-gray-100;
+}
+
+.card-header {
+  @apply text-xl font-semibold mb-4 text-gray-800;
+}
+
+.card-body {
+  @apply text-gray-700;
+}
+
+/* =========================================================
+   Buttons
+   ========================================================= */
+.btn {
+  @apply inline-block px-4 py-2 font-medium text-center rounded-md shadow-sm transition duration-200;
+}
+
+.btn-primary {
+  @apply bg-blue-600 text-white hover:bg-blue-700 focus:ring focus:ring-blue-300;
+}
+
+.btn-secondary {
+  @apply bg-gray-100 text-gray-800 hover:bg-gray-200;
+}
+
+.btn-danger {
+  @apply bg-red-600 text-white hover:bg-red-700 focus:ring focus:ring-red-300;
+}
+
+.btn-disabled {
+  @apply bg-gray-300 text-gray-500 cursor-not-allowed;
+}
+
+/* =========================================================
+   Forms
+   ========================================================= */
+input[type="text"],
+input[type="number"],
+select {
+  @apply w-full border border-gray-300 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-blue-200;
+}
+
+label {
+  @apply block text-sm font-medium text-gray-700 mb-1;
+}
+
+/* =========================================================
+   Progress Bar
+   ========================================================= */
+.progress-container {
+  @apply w-full bg-gray-200 rounded-full h-2 overflow-hidden mt-6;
+}
+
+.progress-bar {
+  @apply bg-blue-600 h-2 rounded-full transition-all duration-500;
+}
+
+/* =========================================================
+   Alerts and Messages
+   ========================================================= */
+.alert {
+  @apply p-4 rounded-md text-sm font-medium;
+}
+
+.alert-success {
+  @apply bg-green-100 text-green-800;
+}
+
+.alert-error {
+  @apply bg-red-100 text-red-800;
+}
+
+.alert-warning {
+  @apply bg-yellow-100 text-yellow-800;
+}
+
+/* =========================================================
+   Adaptive Test-Specific Styles
+   ========================================================= */
+.test-question {
+  @apply text-lg font-medium text-gray-900 mb-4;
+}
+
+.option-label {
+  @apply flex items-center border border-gray-300 rounded-md p-3 cursor-pointer hover:bg-blue-50;
+}
+
+.option-input {
+  @apply mr-3 text-blue-600 focus:ring focus:ring-blue-200;
+}
+
+.sem-badge {
+  @apply bg-blue-100 text-blue-800 text-xs font-semibold px-2 py-1 rounded-md;
+}
+
+.result-box {
+  @apply bg-gray-100 rounded-lg p-4 shadow-inner text-center;
+}
+
+/* =========================================================
+   Animations and Transitions
+   ========================================================= */
+.fade-in {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================================
+   Responsive Tweaks
+   ========================================================= */
+@media (max-width: 640px) {
+  .card {
+    @apply p-4;
+  }
+
+  .btn {
+    @apply w-full;
+  }
+
+  .test-question {
+    @apply text-base;
+  }
+}

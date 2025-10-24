@@ -34,9 +34,9 @@ class LinUCB:
         bonus = self.cfg.alpha * math.sqrt(float(x.T @ A_inv @ x))
         return mean + bonus
 
-    def select(self, contexts: Dict[str, np.ndarray]) -> Tuple[str, Dict[str, float]]:
-        """contexts: {arm: feature_vector}"""
-        scores = {arm: self.score_arm(arm, x) for arm, x in contexts.items()}
+    def select(self, contexts: Dict[str, np.ndarray], candidate_arms: List[str] = None) -> Tuple[str, Dict[str, float]]:
+        arms = candidate_arms if candidate_arms is not None else self.cfg.arms
+        scores = {arm: self.score_arm(arm, contexts[arm]) for arm in arms}
         chosen = max(scores, key=scores.get)
         return chosen, scores
 
