@@ -1,17 +1,146 @@
 {% extends "base.html" %}
-{% block content %}
-<div class="p-6 max-w-lg mx-auto bg-white rounded-2xl shadow-lg mt-8 text-center">
-  {% if message %}
-    <p class="text-xl text-gray-700 mb-4">{{ message }}</p>
-  {% endif %}
+{% block title %}Test Results - {{ subject }}{% endblock %}
 
-  {% if mu is defined and sem is defined %}
-    <p class="text-lg">Estimated Ability: <strong>{{ mu | round(2) }}</strong></p>
-    <p class="text-lg">SEM: <strong>{{ sem | round(2) }}</strong></p>
-  {% endif %}
-  
-  <a href="/" class="mt-6 inline-block bg-blue-600 text-white px-4 py-2 rounded-xl hover:bg-blue-700 transition">
-    Back to Home
-  </a>
+{% block content %}
+<div class="max-w-3xl mx-auto bg-white shadow-lg rounded-lg p-8">
+    <!-- Header -->
+    <div class="text-center mb-8">
+        <div class="inline-block bg-green-100 rounded-full p-4 mb-4">
+            <svg class="w-16 h-16 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+        </div>
+        <h2 class="text-3xl font-bold text-gray-800 mb-2">Test Completed</h2>
+        <p class="text-lg text-gray-600">{{ subject }}</p>
+    </div>
+
+    <!-- Main Results -->
+    <div class="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg p-6 mb-6">
+        <div class="grid grid-cols-2 gap-6">
+            <div class="text-center">
+                <p class="text-gray-600 text-sm mb-1 font-semibold">Estimated Ability</p>
+                <p class="text-5xl font-bold text-indigo-700 mb-1">{{ mu }}</p>
+                <p class="text-xs text-gray-500">μ (theta)</p>
+            </div>
+            <div class="text-center">
+                <p class="text-gray-600 text-sm mb-1 font-semibold">Precision (SEM)</p>
+                <p class="text-5xl font-bold text-purple-700 mb-1">{{ sem }}</p>
+                <p class="text-xs text-gray-500">Standard Error of Measurement</p>
+                {% if sem <= sem_threshold %}
+                <span class="inline-block mt-2 px-3 py-1 bg-green-100 text-green-800 text-xs font-semibold rounded-full">
+                    High Precision
+                </span>
+                {% elif sem <= 0.5 %}
+                <span class="inline-block mt-2 px-3 py-1 bg-yellow-100 text-yellow-800 text-xs font-semibold rounded-full">
+                    Moderate Precision
+                </span>
+                {% else %}
+                <span class="inline-block mt-2 px-3 py-1 bg-orange-100 text-orange-800 text-xs font-semibold rounded-full">
+                    Low Precision
+                </span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Stopping Reason -->
+    <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6">
+        <h3 class="font-semibold text-blue-800 mb-2 flex items-center">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                      d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            Test Termination Reason
+        </h3>
+        <p class="text-blue-700 text-sm">{{ stop_reason }}</p>
+    </div>
+
+    <!-- Test Statistics -->
+    <div class="grid grid-cols-3 gap-4 mb-6">
+        <div class="bg-gray-50 rounded-lg p-4 text-center">
+            <p class="text-gray-600 text-xs mb-1">Total Questions</p>
+            <p class="text-2xl font-bold text-gray-800">{{ questions_answered }}</p>
+            <p class="text-xs text-gray-500">/ {{ max_questions }} maximum</p>
+        </div>
+        <div class="bg-gray-50 rounded-lg p-4 text-center">
+            <p class="text-gray-600 text-xs mb-1">Duration</p>
+            <p class="text-2xl font-bold text-gray-800">{{ duration_minutes }}</p>
+            <p class="text-xs text-gray-500">minutes</p>
+        </div>
+        <div class="bg-gray-50 rounded-lg p-4 text-center">
+            <p class="text-gray-600 text-xs mb-1">Target SEM</p>
+            <p class="text-2xl font-bold text-gray-800">{{ sem_threshold }}</p>
+            <p class="text-xs text-gray-500">precision threshold</p>
+        </div>
+    </div>
+
+    <!-- Interpretation Guide -->
+    <div class="bg-gray-50 rounded-lg p-5 mb-6">
+        <h3 class="font-semibold text-gray-800 mb-3 flex items-center">
+            <svg class="w-5 h-5 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                      d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+            </svg>
+            Result Interpretation
+        </h3>
+        <ul class="text-sm text-gray-700 space-y-2">
+            <li class="flex items-start">
+                <span class="text-indigo-600 mr-2">•</span>
+                <span><strong>Estimated Ability (μ)</strong> represents your proficiency level in this subject.</span>
+            </li>
+            <li class="flex items-start">
+                <span class="text-indigo-600 mr-2">•</span>
+                <span><strong>Lower SEM</strong> means a more accurate and reliable ability estimate.</span>
+            </li>
+            <li class="flex items-start">
+                <span class="text-indigo-600 mr-2">•</span>
+                <span>The test uses the <strong>LinUCB algorithm</strong> to select the most informative questions.</span>
+            </li>
+            <li class="flex items-start">
+                <span class="text-indigo-600 mr-2">•</span>
+                <span>The test stops based on <strong>four criteria</strong>: Precision Threshold, Maximum Items, Time Limit, or Item Bank Exhaustion.</span>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Precision Indicator -->
+    <div class="mb-6">
+        <div class="flex justify-between text-sm text-gray-600 mb-2">
+            <span>Measurement Precision</span>
+            <span>SEM: {{ sem }}</span>
+        </div>
+        <div class="w-full bg-gray-200 rounded-full h-3">
+            {% set precision_percent = ((sem_threshold - sem) / sem_threshold * 100) if sem <= sem_threshold else 0 %}
+            {% set precision_percent = [precision_percent, 100]|min %}
+            {% set precision_percent = [precision_percent, 0]|max %}
+            <div class="bg-gradient-to-r from-green-400 to-green-600 h-3 rounded-full transition-all duration-500"
+                 style="width: {{ 100 if sem <= sem_threshold else (1 - sem) * 100 }}%"></div>
+        </div>
+        <div class="flex justify-between text-xs text-gray-500 mt-1">
+            <span>Low</span>
+            <span>Target: {{ sem_threshold }}</span>
+            <span>High</span>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex gap-4">
+        <a href="{{ url_for('dashboard') }}" 
+           class="flex-1 bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 text-center font-semibold transition-colors shadow-md">
+            Back to Dashboard
+        </a>
+        <a href="{{ url_for('start', subject_code=subject) }}" 
+           class="flex-1 bg-gray-200 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-300 text-center font-semibold transition-colors">
+            Retake Test
+        </a>
+    </div>
+
+    <!-- Footer Note -->
+    <div class="mt-8 pt-4 border-t border-gray-200 text-center">
+        <p class="text-xs text-gray-500">
+            Adaptive Assessment System using LinUCB Algorithm & IRT Model
+        </p>
+    </div>
 </div>
 {% endblock %}

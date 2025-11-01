@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Test Stopping Criteria Configuration{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="bg-white shadow-md rounded-lg p-6 mb-6">
+        <h2 class="text-2xl font-bold text-gray-800 mb-6">Test Stopping Criteria Configuration</h2>
+        
+        <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6">
+            <p class="text-sm text-blue-700">
+                <strong>Note:</strong> The adaptive test will automatically stop when any of the four criteria are met.
+                Changing configuration values requires a server restart to take effect.
+            </p>
+        </div>
+
+        <form method="POST" class="space-y-6">
+            <!-- Criterion 1: Precision Threshold -->
+            <div class="border border-gray-200 rounded-lg p-5">
+                <div class="flex items-start mb-4">
+                    <div class="bg-green-100 rounded-full w-10 h-10 flex items-center justify-center mr-3 flex-shrink-0">
+                        <span class="text-green-700 font-bold">1</span>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-1">Precision Threshold (SEM)</h3>
+                        <p class="text-sm text-gray-600">The test stops when the Standard Error of Measurement (SEM) falls below this value.</p>
+                    </div>
+                </div>
+                <div class="ml-12">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Target SEM Value</label>
+                    <input type="number" name="sem_threshold" step="0.01" min="0.1" max="1.0"
+                           value="{{ config.sem_threshold }}" 
+                           class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                           readonly>
+                    <p class="text-xs text-gray-500 mt-1">Current: {{ config.sem_threshold }} (Recommended: 0.20 - 0.40)</p>
+                </div>
+            </div>
+
+            <!-- Criterion 2: Maximum Questions -->
+            <div class="border border-gray-200 rounded-lg p-5">
+                <div class="flex items-start mb-4">
+                    <div class="bg-blue-100 rounded-full w-10 h-10 flex items-center justify-center mr-3 flex-shrink-0">
+                        <span class="text-blue-700 font-bold">2</span>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-1">Maximum Number of Questions</h3>
+                        <p class="text-sm text-gray-600">The test ends when this maximum number of items has been reached.</p>
+                    </div>
+                </div>
+                <div class="ml-12">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Maximum Questions</label>
+                    <input type="number" name="max_questions" min="10" max="100"
+                           value="{{ config.max_questions }}" 
+                           class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                           readonly>
+                    <p class="text-xs text-gray-500 mt-1">Current: {{ config.max_questions }} (Recommended: 20–50)</p>
+                </div>
+            </div>
+
+            <!-- Criterion 3: Time Limit -->
+            <div class="border border-gray-200 rounded-lg p-5">
+                <div class="flex items-start mb-4">
+                    <div class="bg-yellow-100 rounded-full w-10 h-10 flex items-center justify-center mr-3 flex-shrink-0">
+                        <span class="text-yellow-700 font-bold">3</span>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-1">Time Limit</h3>
+                        <p class="text-sm text-gray-600">The maximum allowed duration to complete the test (in minutes).</p>
+                    </div>
+                </div>
+                <div class="ml-12">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Duration (minutes)</label>
+                    <input type="number" name="time_limit_minutes" min="10" max="180"
+                           value="{{ config.time_limit_minutes }}" 
+                           class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                           readonly>
+                    <p class="text-xs text-gray-500 mt-1">Current: {{ config.time_limit_minutes }} minutes (Recommended: 30–90)</p>
+                </div>
+            </div>
+
+            <!-- Criterion 4: Item Bank Exhausted -->
+            <div class="border border-gray-200 rounded-lg p-5">
+                <div class="flex items-start mb-4">
+                    <div class="bg-purple-100 rounded-full w-10 h-10 flex items-center justify-center mr-3 flex-shrink-0">
+                        <span class="text-purple-700 font-bold">4</span>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-1">Item Bank Exhausted</h3>
+                        <p class="text-sm text-gray-600">The test automatically ends when there are no suitable items left in the question bank.</p>
+                    </div>
+                </div>
+                <div class="ml-12">
+                    <p class="text-sm text-gray-600">
+                        This criterion is handled automatically by the LinUCB algorithm when selecting the next question.
+                        No manual configuration is needed.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Minimum Questions -->
+            <div class="border border-gray-200 rounded-lg p-5 bg-gray-50">
+                <h3 class="text-lg font-semibold text-gray-800 mb-3">Additional Settings</h3>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Minimum Questions</label>
+                    <input type="number" name="min_questions" min="3" max="20"
+                           value="{{ config.min_questions }}" 
+                           class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500"
+                           readonly>
+                    <p class="text-xs text-gray-500 mt-1">
+                        The minimum number of questions that must be answered before precision-based stopping is allowed.
+                        Current: {{ config.min_questions }} (Recommended: 5–10)
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-4 pt-4">
+                <button type="button" 
+                        onclick="alert('To modify configuration values, edit them in app.py and restart the server.')"
+                        class="flex-1 bg-indigo-600 text-white px-6 py-3 rounded-md hover:bg-indigo-700 font-semibold">
+                    Edit Configuration
+                </button>
+                <a href="{{ url_for('admin_dashboard') }}" 
+                   class="flex-1 bg-gray-200 text-gray-700 px-6 py-3 rounded-md hover:bg-gray-300 text-center font-semibold">
+                    Back
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Information Card -->
+    <div class="bg-white shadow-md rounded-lg p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">Stopping Criteria Priority</h3>
+        <ol class="list-decimal list-inside space-y-2 text-sm text-gray-700">
+            <li><strong>Precision Threshold</strong> — Highest priority for accuracy and efficiency.</li>
+            <li><strong>Maximum Questions</strong> — Prevents overly long tests.</li>
+            <li><strong>Time Limit</strong> — Ensures the test finishes in reasonable time.</li>
+            <li><strong>Item Bank Exhaustion</strong> — Auto-stops when no items remain.</li>
+        </ol>
+        <div class="mt-4 p-3 bg-gray-50 rounded text-xs text-gray-600">
+            <strong>Implementation Note:</strong> The test stops immediately once any of the criteria is met.
+            The order of evaluation is: <em>Time → Max Questions → Precision → Item Bank</em>.
+        </div>
+    </div>
+</div>
+{% endblock %}

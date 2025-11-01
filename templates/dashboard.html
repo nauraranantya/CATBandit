@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Adaptive Testing{% endblock %}
+
+{% block content %}
+<h2 class="text-2xl font-semibold mb-4">Welcome, {{ session.get('student_id') }}!</h2>
+<p class="text-gray-600 mb-6">Select a subject to start your adaptive test.</p>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    {% for subject in subjects %}
+        <div class="bg-white shadow rounded-lg p-6 flex flex-col items-center justify-between">
+            <h3 class="text-lg font-semibold text-gray-800">{{ subject.name }}</h3>
+            <p class="text-sm text-gray-500 mb-4">Code: {{ subject.code }}</p>
+            <a href="{{ url_for('start', subject_code=subject.code) }}" class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700">
+                Start Test
+            </a>
+        </div>
+    {% else %}
+        <p>No subjects available yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

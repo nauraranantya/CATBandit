@@ -2,24 +2,80 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Adaptive Testing System{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
+
 <body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col">
-  <nav class="bg-blue-600 text-white px-6 py-4 shadow-md">
-    <div class="container mx-auto flex justify-between">
-      <h1 class="text-xl font-semibold">Adaptive Testing System</h1>
-      <a href="/" class="hover:underline">Home</a>
+
+    {% if session.get('is_admin') %}
+    <nav class="bg-gray-800 text-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-4">
+                    <a href="{{ url_for('admin_dashboard') }}" class="px-3 py-2 rounded hover:bg-gray-700">
+                        Dashboard
+                    </a>
+                    <a href="{{ url_for('admin_questions_list') }}" class="px-3 py-2 rounded hover:bg-gray-700">
+                        Questions
+                    </a>
+                    <a href="{{ url_for('admin_students_list') }}" class="px-3 py-2 rounded hover:bg-gray-700">
+                        Students
+                    </a>
+                    <a href="{{ url_for('admin_analytics') }}" class="px-3 py-2 rounded hover:bg-gray-700">
+                        Analytics
+                    </a>
+                    <a href="{{ url_for('admin_config') }}" class="px-3 py-2 rounded hover:bg-gray-700">
+                        Config
+                    </a>
+                </div>
+                <a href="{{ url_for('logout') }}" class="px-3 py-2 rounded hover:bg-gray-700">
+                    Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+  <!-- Navbar -->
+   {% if session.get('student_id') and not session.get('is_admin') %}
+    <nav class="bg-indigo-600 text-white shadow">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+        <h1 class="text-xl font-semibold">Adaptive Testing</h1>
+            <div class="flex items-center space-x-4">
+            <span class="text-sm font-medium">{{ session.get('student_id') }}</span>
+
+            <a href="{{ url_for('logout') }}" 
+                class="hover:text-red-300 transition-colors">Logout</a>
+            </div>
     </div>
+    {% endif %}
   </nav>
 
-  <main class="flex-1 container mx-auto p-6">
+  <!-- Flash Messages -->
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="container mx-auto mt-4 px-6">
+        <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-4 rounded">
+          {% for msg in messages %}
+            <p>{{ msg }}</p>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Main Content -->
+  <main class="flex-grow container mx-auto px-6 py-8">
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="bg-gray-100 text-center text-sm py-4 border-t">
-    © 2025 Adaptive CAT System | Powered by LinUCB
+  <!-- Footer -->
+  <footer class="bg-gray-100 text-center py-3 text-sm text-gray-500">
+    &copy; {{ 2025 }} Adaptive Testing System — All rights reserved.
   </footer>
+
+
 </body>
 </html>

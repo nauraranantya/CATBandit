@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block title %}Analytics Dashboard{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="mb-8 flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Analytics Dashboard</h1>
+            <p class="text-gray-600">System performance and insights</p>
+        </div>
+        <a href="{{ url_for('admin_dashboard') }}" class="bg-gray-200 text-gray-700 px-4 py-2 rounded hover:bg-gray-300">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg shadow-lg p-6 text-white">
+            <p class="text-sm opacity-90 mb-1">Total Students</p>
+            <p class="text-4xl font-bold">{{ analytics.total_students }}</p>
+        </div>
+
+        <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-lg shadow-lg p-6 text-white">
+            <p class="text-sm opacity-90 mb-1">Total Responses</p>
+            <p class="text-4xl font-bold">{{ analytics.total_responses }}</p>
+        </div>
+
+        <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg shadow-lg p-6 text-white">
+            <p class="text-sm opacity-90 mb-1">Average Accuracy</p>
+            <p class="text-4xl font-bold">{{ analytics.avg_accuracy }}%</p>
+        </div>
+    </div>
+
+    <!-- Student Ability Distribution -->
+    <div class="bg-white rounded-lg shadow p-6 mb-8">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Student Ability Distribution (μ)</h3>
+        <div class="flex items-end space-x-2 h-64">
+            {% set ability_bins = [-2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2] %}
+            {% set bin_counts = [] %}
+            {% for i in range(ability_bins|length - 1) %}
+                {% set count = analytics.students_ability | selectattr('0', '>=', ability_bins[i]) | selectattr('0', '<', ability_bins[i+1]) | list | length %}
+                {% set _ = bin_counts.append(count) %}
+            {% endfor %}
+            {% set max_count = bin_counts | max %}
+            
+            {% for count in bin_counts %}
+            <div class="flex-1 bg-indigo-500 rounded-t hover:bg-indigo-600 transition-colors"
+                 style="height: {{ (count / max_count * 100) if max_count > 0 else 0 }}%"
+                 title="{{ count }} students">
+            </div>
+            {% endfor %}
+        </div>
+        <div class="flex justify-between text-xs text-gray-600 mt-2">
+            {% for i in range(ability_bins|length - 1) %}
+            <span>{{ ability_bins[i] }}</span>
+            {% endfor %}
+            <span>{{ ability_bins[-1] }}</span>
+        </div>
+        <p class="text-center text-xs text-gray-500 mt-2">Ability Level (μ)</p>
+    </div>
+
+    <!-- Subject Performance -->
+    <div class="bg-white rounded-lg shadow p-6 mb-8">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Performance by Subject</h3>
+        <div class="overflow-x-auto">
+            <table class="min-w-full">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Subject</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Responses</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Accuracy</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Avg Ability (μ)</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Performance</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for subject in analytics.subject_performance %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-gray-900">{{ subject.name }}</div>
+                            <div class="text-sm text-gray-500">{{ subject.code }}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
+                            {{ subject.total_responses }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                {% if subject.accuracy >= 0.7 %}bg-green-100 text-green-800
+                                {% elif subject.accuracy >= 0.5 %}bg-yellow-100 text-yellow-800
+                                {% else %}bg-red-100 text-red-800{% endif %}">
+                                {{ (subject.accuracy * 100) | round(1) }}%
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
+                            {{ subject.avg_ability | round(2) }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-indigo-600 h-2 rounded-full" 
+                                     style="width: {{ (subject.accuracy * 100) }}%"></div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Item Difficulty vs Discrimination -->
+    <div class="bg-white rounded-lg shadow p-6 mb-8">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Item Difficulty vs Discrimination</h3>
+        <div class="relative h-96 border border-gray-200 rounded">
+            <canvas id="scatterChart"></canvas>
+        </div>
+        <div class="mt-4 flex justify-center space-x-6 text-sm">
+            {% set subjects_in_items = analytics.items_stats | map(attribute='2') | unique | list %}
+            {% for subject in subjects_in_items %}
+            <div class="flex items-center">
+                <div class="w-4 h-4 rounded-full mr-2" style="background-color: {{ ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'][loop.index0 % 5] }}"></div>
+                <span>{{ subject }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Response Timeline -->
+    <div class="bg-white rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Test Activity (Last 30 Days)</h3>
+        <div class="flex items-end space-x-1 h-48">
+            {% set max_responses = analytics.response_timeline | map(attribute='count') | max %}
+            {% for day in analytics.response_timeline | reverse %}
+            <div class="flex-1 bg-blue-500 rounded-t hover:bg-blue-600 transition-colors"
+                 style="height: {{ (day.count / max_responses * 100) if max_responses > 0 else 0 }}%"
+                 title="{{ day.date }}: {{ day.count }} responses">
+            </div>
+            {% endfor %}
+        </div>
+        <p class="text-center text-xs text-gray-500 mt-2">← Older | Newer →</p>
+    </div>
+</div>
+
+<!-- Chart.js for scatter plot -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script>
+const ctx = document.getElementById('scatterChart').getContext('2d');
+
+// Prepare data
+const items = {{ analytics.items_stats | tojson }};
+const subjects = [...new Set(items.map(i => i[2]))];
+const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
+
+const datasets = subjects.map((subject, idx) => ({
+    label: subject,
+    data: items.filter(i => i[2] === subject).map(i => ({x: i[0], y: i[1]})),
+    backgroundColor: colors[idx % colors.length],
+}));
+
+new Chart(ctx, {
+    type: 'scatter',
+    data: { datasets },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                callbacks: {
+                    label: (context) => `Difficulty: ${context.parsed.x.toFixed(2)}, Discrimination: ${context.parsed.y.toFixed(2)}`
+                }
+            }
+        },
+        scales: {
+            x: {
+                title: { display: true, text: 'Difficulty' },
+                min: -3,
+                max: 3
+            },
+            y: {
+                title: { display: true, text: 'Discrimination' },
+                min: 0,
+                max: 2
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

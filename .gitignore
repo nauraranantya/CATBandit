@@ -14,6 +14,19 @@ ENV/
 env/
 *.env
 
+# --- Node.js / npm ---
+# Ignore all dependencies downloaded by npm
+node_modules/
+# Ignore compiled output
+/dist
+/build
+/out
+# Logs and lock files
+npm-debug.log
+yarn-error.log
+package-lock.json
+.pnp.*
+
 # --- Jupyter / IPython ---
 .ipynb_checkpoints/
 *.ipynb

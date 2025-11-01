@@ -1,7 +1,6 @@
-mysql-connector-python
-pandas
-scikit-learn
-matplotlib
-seaborn
-jupyter
-dotenv
+flask
+sqlalchemy
+psycopg2-binary
+python-dotenv
+werkzeug
+numpy

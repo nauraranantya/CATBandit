@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Student Report - {{ report.student.student_id }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="mb-8 flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Student Report</h1>
+            <p class="text-gray-600">{{ report.student.student_id }}</p>
+        </div>
+        <a href="{{ url_for('admin_students_list') }}" 
+           class="bg-gray-200 text-gray-700 px-4 py-2 rounded hover:bg-gray-300">
+            ← Back to Students
+        </a>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-lg shadow-lg p-6 text-white">
+            <p class="text-sm opacity-90 mb-1">Current Ability</p>
+            <p class="text-4xl font-bold">{{ report.current_ability }}</p>
+            <p class="text-xs opacity-75 mt-1">θ (theta)</p>
+        </div>
+
+        <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg shadow-lg p-6 text-white">
+            <p class="text-sm opacity-90 mb-1">Precision (SEM)</p>
+            <p class="text-4xl font-bold">{{ report.current_sem }}</p>
+            <div class="mt-2">
+                {% if report.current_sem <= 0.3 %}
+                <span class="text-xs bg-white bg-opacity-20 px-2 py-1 rounded">High Precision</span>
+                {% elif report.current_sem <= 0.5 %}
+                <span class="text-xs bg-white bg-opacity-20 px-2 py-1 rounded">Moderate</span>
+                {% else %}
+                <span class="text-xs bg-white bg-opacity-20 px-2 py-1 rounded">Low Precision</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-lg shadow-lg p-6 text-white">
+            <p class="text-sm opacity-90 mb-1">Total Responses</p>
+            <p class="text-4xl font-bold">{{ report.total_responses }}</p>
+            <p class="text-xs opacity-75 mt-1">{{ report.correct_responses }} correct</p>
+        </div>
+
+        <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg shadow-lg p-6 text-white">
+            <p class="text-sm opacity-90 mb-1">Overall Accuracy</p>
+            <p class="text-4xl font-bold">{{ report.accuracy }}%</p>
+        </div>
+    </div>
+
+    <!-- Subject Breakdown -->
+    <div class="bg-white rounded-lg shadow p-6 mb-8">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Performance by Subject</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {% for code, data in report.subject_breakdown.items() %}
+            <div class="border border-gray-200 rounded-lg p-4">
+                <div class="flex justify-between items-start mb-2">
+                    <div>
+                        <h4 class="font-semibold text-gray-900">{{ data.name }}</h4>
+                        <p class="text-xs text-gray-500">{{ code }}</p>
+                    </div>
+                    <span class="text-2xl font-bold text-indigo-600">
+                        {{ (data.correct / data.total * 100) | round(0) | int }}%
+                    </span>
+                </div>
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Questions:</span>
+                        <span class="font-medium">{{ data.correct }}/{{ data.total }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Avg Difficulty:</span>
+                        <span class="font-medium">{{ (data.difficulties | sum / data.difficulties | length) | round(2) }}</span>
+                    </div>
+                </div>
+                <div class="mt-3 w-full bg-gray-200 rounded-full h-2">
+                    <div class="bg-indigo-600 h-2 rounded-full" 
+                         style="width: {{ (data.correct / data.total * 100) }}%"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Detailed Response History -->
+    <div class="bg-white rounded-lg shadow p-6">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Response History</h3>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">#</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Subject</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Question</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Difficulty</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Your Answer</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Result</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for resp, quest, item, subject in report.responses %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ loop.index }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            <span class="px-2 py-1 rounded text-xs bg-indigo-100 text-indigo-800">
+                                {{ subject.code }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-900">
+                            <div class="max-w-md truncate">{{ quest.text }}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            <span class="px-2 py-1 rounded text-xs
+                                {% if item.difficulty < -1 %}bg-green-100 text-green-800
+                                {% elif item.difficulty < 0 %}bg-blue-100 text-blue-800
+                                {% elif item.difficulty < 1 %}bg-yellow-100 text-yellow-800
+                                {% else %}bg-red-100 text-red-800{% endif %}">
+                                {{ item.difficulty | round(2) }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                            {{ resp.choice_code }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            {% if resp.is_correct %}
+                            <span class="px-2 py-1 rounded text-xs bg-green-100 text-green-800 font-semibold">
+                                ✓ Correct
+                            </span>
+                            {% else %}
+                            <span class="px-2 py-1 rounded text-xs bg-red-100 text-red-800 font-semibold">
+                                ✗ Incorrect
+                            </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
