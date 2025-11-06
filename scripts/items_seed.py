@@ -2,7 +2,7 @@
 import random
 from datetime import datetime
 from database import SessionLocal, engine
-from models import Base, Subject, Item, Question, Choice
+from app.models.models import Base, Subject, Item, Question, Choice
 
 # Ensure tables exist
 Base.metadata.create_all(bind=engine)

@@ -102,7 +102,7 @@
                     Add Question
                     {% endif %}
                 </button>
-                <a href="{{ url_for('admin_questions_list') }}"
+                <a href="{{ request.url_for('admin_questions_list') }}"
                    class="flex-1 bg-gray-200 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-300 font-semibold text-center transition-colors">
                     Cancel
                 </a>

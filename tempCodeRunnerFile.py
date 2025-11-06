@@ -2,7 +2,7 @@ from flask import Flask, render_template, request, redirect, url_for, session
 import pandas as pd
 import os, datetime
 from linucb import LinUCB, LinUCBConfig
-from run_linucb_demo import Student, compute_reward, logistic
+from scripts.run_linucb_demo import Student, compute_reward, logistic
 
 # Flask setup
 app = Flask(__name__)

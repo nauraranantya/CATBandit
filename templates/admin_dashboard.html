@@ -70,17 +70,17 @@
 
     <!-- Quick Actions -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <a href="{{ url_for('admin_questions_list') }}" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow">
+        <a href="{{ request.url_for('admin_questions_list') }}" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow">
             <h3 class="text-lg font-semibold text-gray-900 mb-2">Manage Questions</h3>
             <p class="text-sm text-gray-600">Add, edit, or delete test questions</p>
         </a>
 
-        <a href="{{ url_for('admin_students_list') }}" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow">
+        <a href="{{ request.url_for('admin_students_list') }}" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow">
             <h3 class="text-lg font-semibold text-gray-900 mb-2">Manage Students</h3>
             <p class="text-sm text-gray-600">View and manage student accounts</p>
         </a>
 
-        <a href="{{ url_for('admin_analytics') }}" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow">
+        <a href="{{ request.url_for('admin_analytics') }}" class="bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow">
             <h3 class="text-lg font-semibold text-gray-900 mb-2">Analytics</h3>
             <p class="text-sm text-gray-600">View detailed statistics and reports</p>
         </a>
@@ -127,7 +127,7 @@
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{{ (student.var ** 0.5) | round(3) }}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{{ student.total_responses }}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm">
-                            <a href="{{ url_for('admin_student_report', student_login_id=student.student_id) }}" 
+                            <a href="{{ request.url_for('admin_student_report', student_login_id=student.student_id) }}" 
                                class="text-indigo-600 hover:text-indigo-900">View Report</a>
                         </td>
                     </tr>
@@ -136,7 +136,7 @@
             </table>
         </div>
         <div class="mt-4 text-center">
-            <a href="{{ url_for('admin_students_list') }}" class="text-indigo-600 hover:text-indigo-900 text-sm font-medium">
+            <a href="{{ request.url_for('admin_students_list') }}" class="text-indigo-600 hover:text-indigo-900 text-sm font-medium">
                 View All Students →
             </a>
         </div>

@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <title>{% block title %}Adaptive Testing System{% endblock %}</title>
+  <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
@@ -14,23 +15,23 @@
         <div class="max-w-7xl mx-auto px-4">
             <div class="flex items-center justify-between h-16">
                 <div class="flex items-center space-x-4">
-                    <a href="{{ url_for('admin_dashboard') }}" class="px-3 py-2 rounded hover:bg-gray-700">
+                    <a href="{{ request.url_for('admin_dashboard') }}" class="px-3 py-2 rounded hover:bg-gray-700">
                         Dashboard
                     </a>
-                    <a href="{{ url_for('admin_questions_list') }}" class="px-3 py-2 rounded hover:bg-gray-700">
+                    <a href="{{ request.url_for('admin_questions_list') }}" class="px-3 py-2 rounded hover:bg-gray-700">
                         Questions
                     </a>
-                    <a href="{{ url_for('admin_students_list') }}" class="px-3 py-2 rounded hover:bg-gray-700">
+                    <a href="{{ request.url_for('admin_students_list') }}" class="px-3 py-2 rounded hover:bg-gray-700">
                         Students
                     </a>
-                    <a href="{{ url_for('admin_analytics') }}" class="px-3 py-2 rounded hover:bg-gray-700">
+                    <a href="{{ request.url_for('admin_analytics') }}" class="px-3 py-2 rounded hover:bg-gray-700">
                         Analytics
                     </a>
-                    <a href="{{ url_for('admin_config') }}" class="px-3 py-2 rounded hover:bg-gray-700">
+                    <a href="{{ request.url_for('admin_config') }}" class="px-3 py-2 rounded hover:bg-gray-700">
                         Config
                     </a>
                 </div>
-                <a href="{{ url_for('logout') }}" class="px-3 py-2 rounded hover:bg-gray-700">
+                <a href="{{ request.url_for('logout') }}" class="px-3 py-2 rounded hover:bg-gray-700">
                     Logout
                 </a>
             </div>
@@ -46,25 +47,26 @@
             <div class="flex items-center space-x-4">
             <span class="text-sm font-medium">{{ session.get('student_id') }}</span>
 
-            <a href="{{ url_for('logout') }}" 
+            <a href="{{ request.url_for('logout') }}" 
                 class="hover:text-red-300 transition-colors">Logout</a>
+            <a href="{{ request.url_for('change_password') }}" class="text-sm hover:underline ml-4 transition-colors">
+                Change Password
+            </a>
             </div>
-    </div>
+        </div>
+    </nav>
     {% endif %}
-  </nav>
 
   <!-- Flash Messages -->
-  {% with messages = get_flashed_messages() %}
-    {% if messages %}
-      <div class="container mx-auto mt-4 px-6">
-        <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-4 rounded">
-          {% for msg in messages %}
-            <p>{{ msg }}</p>
-          {% endfor %}
-        </div>
-      </div>
+    {% if session.get('flash') %}
+    <div class="max-w-2xl mx-auto my-4 p-3 bg-yellow-100 text-yellow-800 rounded-md shadow">
+        {% for message in session.get('flash') %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    </div>
+    {% set _ = session.pop('flash', None) %}
     {% endif %}
-  {% endwith %}
+
 
   <!-- Main Content -->
   <main class="flex-grow container mx-auto px-6 py-8">
@@ -73,7 +75,7 @@
 
   <!-- Footer -->
   <footer class="bg-gray-100 text-center py-3 text-sm text-gray-500">
-    &copy; {{ 2025 }} Adaptive Testing System — All rights reserved.
+    &copy; {{ now().year }} Adaptive Testing System
   </footer>
 
 

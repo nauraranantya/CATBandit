@@ -126,13 +126,9 @@
 
     <!-- Action Buttons -->
     <div class="flex gap-4">
-        <a href="{{ url_for('dashboard') }}" 
+        <a href="{{ request.url_for('dashboard') }}" 
            class="flex-1 bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 text-center font-semibold transition-colors shadow-md">
             Back to Dashboard
-        </a>
-        <a href="{{ url_for('start', subject_code=subject) }}" 
-           class="flex-1 bg-gray-200 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-300 text-center font-semibold transition-colors">
-            Retake Test
         </a>
     </div>
 

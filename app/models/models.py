@@ -59,7 +59,8 @@ class Student(Base):
     password = Column(String, nullable=False)
     is_admin = Column(Boolean, default=False)
     mu = Column(Float, default=0.0)
-    var = Column(Float, default=1.0)
+    # Default variance models initial uncertainty for new students to slow SEM convergence
+    var = Column(Float, default=0.2)
     sessions = relationship("TestSession", back_populates="student")
     responses = relationship("Response", back_populates="student")
 
@@ -89,5 +90,7 @@ class Response(Base):
     start_time = Column(DateTime, nullable=True)
     end_time = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
+    response_time = Column(Float, nullable=True)  # seconds taken to answer
+    entropy_reduction = Column(Float, nullable=True)  # measure of uncertainty reduction
     student = relationship("Student", back_populates="responses")
     question = relationship("Question")
