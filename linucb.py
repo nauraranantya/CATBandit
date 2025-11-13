@@ -175,16 +175,21 @@ class LinUCB:
 
     def estimate_sem(self, var_current: float, n_answers: int = 0):
         """
-        Dynamically estimate SEM (Standard Error of Measurement) based on the variance of recent performance.
-        SEM decreases as more answers are given and performance becomes more stable.
+        Adaptive SEM estimation:
+        Starts high (~sqrt(var)) and decays gradually with more responses.
+        Slower decay to ensure tests reach more questions before threshold.
         """
+        base_sem = float(np.sqrt(max(var_current, 1e-6)))  # initial SEM (≈0.45 if var=0.2)
         if n_answers <= 0:
-            return float(np.sqrt(var_current))
+            return base_sem
 
-        # Use variance of recent performance as a factor for uncertainty
-        perf_var = np.var(self.recent_performance) if len(self.recent_performance) > 1 else 0.1
-        effective_var = var_current * (1 + perf_var)
+        # variance in recent performance as additional uncertainty
+        perf_var = float(np.var(self.recent_performance)) if len(self.recent_performance) > 1 else 0.25
+        effective_var = max(var_current, 1e-6) * (1.0 + 0.5 * perf_var)
 
-        # Decrease SEM gradually as more questions are answered
-        sem = np.sqrt(effective_var / (n_answers + 1))
-        return float(max(sem, 0.05))  # prevent SEM from reaching unrealistic low values
+        # gradual confidence gain with slower decay
+        decay_factor = math.sqrt(n_answers * 0.5 + 1.0)
+        sem = np.sqrt(effective_var) / decay_factor
+
+        # enforce realistic bounds (0.10 ≤ SEM ≤ base_sem)
+        return float(min(base_sem, max(sem, 0.10)))

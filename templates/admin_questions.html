@@ -3,7 +3,6 @@
 
 {% block content %}
 <div class="max-w-7xl mx-auto">
-    <!-- Header -->
     <div class="mb-6 flex justify-between items-center">
         <div>
             <h1 class="text-3xl font-bold text-gray-900 mb-2">Manage Questions</h1>
@@ -24,7 +23,6 @@
         </div>
     </div>
 
-    <!-- Filter by Subject -->
     <div class="bg-white rounded-lg shadow p-4 mb-6">
         <div class="flex items-center space-x-4">
             <label class="text-sm font-medium text-gray-700">Filter by Subject:</label>
@@ -36,13 +34,11 @@
             </select>
         </div>
     </div>
-
-    <!-- Questions Table -->
+    
     <div class="bg-white rounded-lg shadow overflow-hidden">
         <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Subject</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Item #</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Question</th>
@@ -51,14 +47,10 @@
                 </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
+                {# Loop directly over 'questions' which is already the paginated list #}
                 {% for q in questions %}
-                <tr class="hover:bg-gray-50 question-row" data-subject="{{ q.subject }}">
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ q.id }}</td>
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-indigo-100 text-indigo-800">
-                            {{ q.subject }}
-                        </span>
-                    </td>
+                <tr class="hover:bg-gray-50 question-row" data-subject="{{ q.item.subject.code }}">
+
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ q.no_butir_soal }}</td>
                     <td class="px-6 py-4 text-sm text-gray-900">
                         <div class="max-w-md">
@@ -81,11 +73,11 @@
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                         <span class="px-2 py-1 rounded text-xs
-                            {% if q.difficulty < -1 %}bg-green-100 text-green-800
-                            {% elif q.difficulty < 0 %}bg-blue-100 text-blue-800
-                            {% elif q.difficulty < 1 %}bg-yellow-100 text-yellow-800
+                            {% if q.item.difficulty < -1 %}bg-green-100 text-green-800
+                            {% elif q.item.difficulty < 0 %}bg-blue-100 text-blue-800
+                            {% elif q.item.difficulty < 1 %}bg-yellow-100 text-yellow-800
                             {% else %}bg-red-100 text-red-800{% endif %}">
-                            {{ q.difficulty | round(2) }}
+                            {{ q.item.difficulty | round(2) }}
                         </span>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
@@ -121,7 +113,32 @@
     </div>
 
     <div class="mt-6 text-sm text-gray-600">
-        <p><strong>Total Questions:</strong> {{ questions | length }}</p>
+        {# Display total questions and current page info #}
+        <p>
+            Showing 
+            <strong>{{ (page - 1) * 50 + 1 }}</strong> 
+            to 
+            <strong>{{ (page - 1) * 50 + questions | length }}</strong> 
+            of 
+            <strong>{{ total_questions }}</strong> 
+            total questions.
+        </p>
+    </div>
+
+    <div class="mt-6 flex justify-center space-x-4 text-sm">
+        {% if page > 1 %}
+        <a href="{{ request.url_for('admin_questions_list') }}?page={{ page - 1 }}" class="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300">Previous</a>
+        {% else %}
+        <span class="px-3 py-1 bg-gray-100 text-gray-400 rounded cursor-not-allowed">Previous</span>
+        {% endif %}
+
+        <span class="px-3 py-1 bg-gray-100 rounded">Page {{ page }} of {{ total_pages }}</span>
+
+        {% if page < total_pages %}
+        <a href="{{ request.url_for('admin_questions_list') }}?page={{ page + 1 }}" class="px-3 py-1 bg-gray-200 rounded hover:bg-gray-300">Next</a>
+        {% else %}
+        <span class="px-3 py-1 bg-gray-100 text-gray-400 rounded cursor-not-allowed">Next</span>
+        {% endif %}
     </div>
 </div>
 
@@ -132,7 +149,7 @@ document.getElementById('subjectFilter').addEventListener('change', function() {
     const rows = document.querySelectorAll('.question-row');
     
     rows.forEach(row => {
-        if (selectedSubject === '' || row.dataset.subject === selectedSubject) {
+        if (selectedSubject === '' || row.dataset.subject == selectedSubject) {
             row.style.display = '';
         } else {
             row.style.display = 'none';

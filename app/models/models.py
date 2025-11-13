@@ -17,7 +17,7 @@ class Subject(Base):
 class Item(Base):
     __tablename__ = "items"
     id = Column(Integer, primary_key=True)
-    no_butir_soal = Column(String(128), nullable=True)
+    no_butir_soal = Column(Integer)
     subject_id = Column(Integer, ForeignKey("subjects.id"), nullable=True)
     difficulty = Column(Float)
     discrimination = Column(Float)
@@ -67,7 +67,7 @@ class Student(Base):
 
 class TestSession(Base):
     __tablename__ = "test_sessions"
-    id = Column(Integer, primary_key=True)
+    id = Column(String(36), primary_key=True)
     student_id = Column(Integer, ForeignKey("students.id"), nullable=False)
     subject_id = Column(Integer, ForeignKey("subjects.id"), nullable=False)
     started_at = Column(DateTime, default=datetime.utcnow)
@@ -82,7 +82,7 @@ class TestSession(Base):
 class Response(Base):
     __tablename__ = "responses"
     id = Column(Integer, primary_key=True)
-    session_id = Column(Integer, ForeignKey("test_sessions.id"))
+    session_id = Column(String(36), nullable=True)
     student_id = Column(Integer, ForeignKey("students.id"))
     question_id = Column(Integer, ForeignKey("questions.id"))
     choice_code = Column(String(8))

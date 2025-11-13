@@ -6,6 +6,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from fastapi.middleware.cors import CORSMiddleware
 from datetime import datetime
 from app.core.templates import templates
+from app.core.database import SessionLocal
 
 # Routers
 from app.api.routes_user import router as user_router
@@ -44,6 +45,16 @@ async def flash_middleware(request: Request, call_next):
         request.state.flash_messages = request.session.pop("flash")
     else:
         request.state.flash_messages = []
+    return response
+
+@app.middleware("http")
+async def db_session_middleware(request: Request, call_next):
+    response = None
+    try:
+        request.state.db = SessionLocal()
+        response = await call_next(request)
+    finally:
+        request.state.db.close()
     return response
 
 # expose a Jinja global function get_flashed_messages(request)

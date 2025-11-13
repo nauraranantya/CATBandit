@@ -3,6 +3,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import func, case
+from sqlalchemy.orm import joinedload
 from werkzeug.security import generate_password_hash
 from app.core.database import SessionLocal
 from app.models.models import Base, Student, Subject, Item, Question, Choice, TestSession, Response
@@ -78,35 +79,44 @@ async def admin_dashboard(request: Request):
 
 
 # --- Questions list ---
-@router.get("/admin/questions", name = "admin_questions_list")
+@router.get("/admin/questions", name="admin_questions_list")
 async def admin_questions_list(request: Request):
     if not admin_required_check(request):
         return RedirectResponse(url="/login", status_code=302)
 
     db = SessionLocal()
+    
+    # Pagination parameters
+    page = int(request.query_params.get("page", 1))
+    page_size = 50
+    offset = (page - 1) * page_size
+
+    # Eager-load Item and Subject for efficient queries
     questions = (
-        db.query(Question, Item, Subject)
-        .join(Item, Question.item_id == Item.id)
-        .join(Subject, Item.subject_id == Subject.id)
+        db.query(Question)
+        .options(
+            joinedload(Question.item).joinedload(Item.subject)
+        )
+        .order_by(Question.id)
+        .offset(offset)
+        .limit(page_size)
         .all()
     )
 
-    formatted = []
-    for q, i, s in questions:
-        choices = db.query(Choice).filter_by(question_id=q.id).all()
-        formatted.append({
-            "id": q.id,
-            "subject": s.code,
-            "subject_name": s.name,
-            "no_butir_soal": i.no_butir_soal,
-            "text": q.text,
-            "difficulty": i.difficulty,
-            "discrimination": i.discrimination,
-            "choices": [{"code": c.code, "text": c.text, "is_correct": c.is_correct} for c in choices],
-        })
-
+    total_questions = db.query(Question).count()
+    total_pages = max(1, (total_questions + page_size - 1) // page_size)
     subjects = db.query(Subject).all()
-    return templates.TemplateResponse("admin_questions.html", {"request": request, "questions": formatted, "subjects": subjects, "session": dict(request.session)})
+
+    return templates.TemplateResponse("admin_questions.html", {
+        "request": request,
+        "questions": questions,
+        "subjects": subjects,
+        "page": page,
+        "page_size": page_size,
+        "total_questions": total_questions,
+        "total_pages": total_pages,
+        "session": dict(request.session)
+    })
 
 
 @router.get("/admin/questions/add", name = "admin_questions_add")
